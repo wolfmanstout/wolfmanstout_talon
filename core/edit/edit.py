@@ -223,12 +223,21 @@ def clean_html(html: str) -> Optional[str]:
 class EditActions:
     def selected_text() -> str:
         timeout = settings.get("user.selected_text_timeout")
-        with clip.capture(timeout) as s:
-            actions.edit.copy()
-        try:
-            return s.text()
-        except clip.NoChange:
-            return ""
+        # Some apps (e.g. Apple Notes) write rich text to the clipboard before
+        # plain text, so the captured change may not contain text yet. Retry
+        # with a short settle delay before reading the capture.
+        for settle_delay in (None, "50ms", "150ms"):
+            with clip.capture(timeout) as s:
+                actions.edit.copy()
+                if settle_delay:
+                    actions.sleep(settle_delay)
+            try:
+                text = s.text()
+            except clip.NoChange:
+                text = ""
+            if text is not None:
+                break
+        return text or ""
 
     def line_insert_down():
         actions.edit.line_end()
