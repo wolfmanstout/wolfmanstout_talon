@@ -64,3 +64,4 @@ talon (bug report | report bug):
     user.open_url("https://github.com/talonhub/community/issues")
 
 ^talon restart$: user.talon_restart()
+^talon quit$: user.talon_quit()

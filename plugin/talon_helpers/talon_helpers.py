@@ -185,3 +185,7 @@ class Actions:
         elif app.platform == "windows":
             os.startfile(talon_app.exe)
             talon_app.quit()
+
+    def talon_quit():
+        """Quit the Talon app"""
+        ui.apps(pid=os.getpid())[0].quit()
